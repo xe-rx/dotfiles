@@ -3,10 +3,29 @@ dont forget:
 
 
 <space,leader>ca  -> solutions to lsp that gives warnings etc.
+<space,leader>rn  -> rename symbol everywhere
 <space,leader>gf  -> lsp that makes everything prettier wooowww.
 <space,leader>fg  -> live grep.
 <shift, K>        -> parser returns info on functions
 <v-i-w>           -> selects word no matter where you are in it
+<space, leader>fn -> find files in nvim config
+<space, leader>ff -> find files in current dir
+<space, leader>fb -> open buffers
+-                 -> oil: open folder of the current file (again = go up)
+<ctrl-n>          -> neo-tree
+f"keyletters"     -> jumps to nearest occurance
+gc or  gcc        -> comments selection (built into nvim)
+                     (in tsx: uses {/* */} inside JSX)
+<div>             -> auto-closes to </div>, renaming one tag renames the other
+cib               -> change in brackets
+vib               -> select in brackets
+
+copilot (insert mode):
+<tab>             -> accept suggestion (or tab out of brackets)
+<alt-]> / <alt-[> -> next / previous suggestion
+<alt-w>           -> accept one word
+
+
 
 replace all occurences of word:
 %s/"word"/"replacement"

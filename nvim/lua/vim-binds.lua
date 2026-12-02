@@ -1,21 +1,21 @@
-vim.cmd("set expandtab")
-vim.cmd("set tabstop=4")
-vim.cmd("set softtabstop=4")
-vim.cmd("set shiftwidth=2")
+vim.g.mapleader = " "
 
-vim.g.mapleader = " ",
--- vim.opt.clipboard = "unnamedplus",
+local map = vim.keymap.set
 
+-- Escape
+map("i", "jk", "<Esc>", { silent = true, desc = "Escape" })
 
--- Copy from clipboard
-vim.api.nvim_set_keymap('v', '<leader>y', '"+y', {noremap = true, silent = true})
-vim.api.nvim_set_keymap('n', '<leader>Y', '"+yg_', {noremap = true, silent = true})
-vim.api.nvim_set_keymap('n', '<leader>y', '"+y', {noremap = true, silent = true})
-vim.api.nvim_set_keymap('n', '<leader>yy', '"+yy', {noremap = true, silent = true})
+-- Copy to clipboard
+map({ "n", "v" }, "<leader>y", '"+y', { silent = true, desc = "Yank to clipboard" })
+map("n", "<leader>yy", '"+yy', { silent = true, desc = "Yank line to clipboard" })
+map("n", "<leader>Y", '"+yg_', { silent = true, desc = "Yank to clipboard (to EOL)" })
 
 -- Paste from clipboard
-vim.api.nvim_set_keymap('n', '<leader>p', '"+p', {noremap = true, silent = true})
-vim.api.nvim_set_keymap('n', '<leader>P', '"+P', {noremap = true, silent = true})
-vim.api.nvim_set_keymap('v', '<leader>p', '"+p', {noremap = true, silent = true})
-vim.api.nvim_set_keymap('v', '<leader>P', '"+P', {noremap = true, silent = true})
+map({ "n", "v" }, "<leader>p", '"+p', { silent = true, desc = "Paste from clipboard" })
+map({ "n", "v" }, "<leader>P", '"+P', { silent = true, desc = "Paste before from clipboard" })
 
+-- Split navigation
+map("n", "<C-h>", "<C-w>h", { silent = true, desc = "Move to left split" })
+map("n", "<C-l>", "<C-w>l", { silent = true, desc = "Move to right split" })
+map("n", "<C-j>", "<C-w>j", { silent = true, desc = "Move to below split" })
+map("n", "<C-k>", "<C-w>k", { silent = true, desc = "Move to above split" })

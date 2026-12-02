@@ -1,145 +1,109 @@
 return {
-  -- Mason (keep custom registries!)
+  -- Mason (keep custom registries: Crashdummyy provides roslyn)
   {
-    "williamboman/mason.nvim",
+    "mason-org/mason.nvim",
     opts = {
       registries = {
         "github:mason-org/mason-registry",
         "github:Crashdummyy/mason-registry",
       },
     },
-    config = function(_, opts)
-      require("mason").setup(opts)
-    end,
   },
 
-  -- mason-lspconfig (regular servers; NOT roslyn)
+  -- Installs the regular servers. Not roslyn (`:MasonInstall roslyn`, started
+  -- by roslyn.nvim) and not gdscript (Godot's built-in LSP over TCP).
   {
-    "williamboman/mason-lspconfig.nvim",
-    config = function()
-      require("mason-lspconfig").setup({
-        ensure_installed = {
-          "lua_ls",
-          "rust_analyzer",
-          "pyright",
-          "html",
-          "tailwindcss",
-          "ast_grep",
-          "ts_ls",   -- typescript
-          "clangd",  -- you configure it below, so ensure it's installed too
-          "gdscript" -- same
-          -- NOTE: do NOT add "roslyn" here; install via :MasonInstall roslyn
-        },
-      })
-    end,
+    "mason-org/mason-lspconfig.nvim",
+    dependencies = { "mason-org/mason.nvim", "neovim/nvim-lspconfig" },
+    opts = {
+      ensure_installed = {
+        "lua_ls",
+        "rust_analyzer",
+        "pyright",
+        "html",
+        "tailwindcss",
+        "ast_grep",
+        "ts_ls",
+        "eslint",
+        "clangd",
+      },
+      -- Servers are enabled explicitly below; otherwise every Mason package
+      -- with an LSP mode (e.g. stylua) starts too.
+      automatic_enable = false,
+    },
   },
 
-  -- LSP configs (Neovim 0.11+ via vim.lsp.config/vim.lsp.enable)
+  -- Server configs (Neovim 0.11+ vim.lsp.config / vim.lsp.enable)
   {
     "neovim/nvim-lspconfig",
+    dependencies = { "hrsh7th/cmp-nvim-lsp" },
     config = function()
-      local capabilities = require("cmp_nvim_lsp").default_capabilities()
+      -- Applies to every server
+      vim.lsp.config("*", {
+        capabilities = require("cmp_nvim_lsp").default_capabilities(),
+      })
 
-      -- Buffer-local keymaps when an LSP attaches
       vim.api.nvim_create_autocmd("LspAttach", {
+        group = vim.api.nvim_create_augroup("user_lsp_attach", { clear = true }),
         callback = function(args)
-          local bufnr = args.buf
-          vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buffer = bufnr })
-          vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, { buffer = bufnr })
+          local opts = function(desc)
+            return { buffer = args.buf, desc = desc }
+          end
+          vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts("Go to definition"))
+          vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, opts("Code action"))
+          vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts("Rename symbol"))
         end,
       })
 
-      -- Regular servers
-      vim.lsp.config("lua_ls", { capabilities = capabilities })
-      vim.lsp.config("rust_analyzer", { capabilities = capabilities })
-      vim.lsp.config("ts_ls", { capabilities = capabilities })
-      vim.lsp.config("clangd", { capabilities = capabilities })
-      vim.lsp.config("gdscript", { capabilities = capabilities })
-      vim.lsp.config("html", { capabilities = capabilities })
-      vim.lsp.config("tailwindcss", { capabilities = capabilities })
+      -- GDScript: make sure Godot's language server is running
+      vim.lsp.config("gdscript", {
+        root_markers = { "project.godot", ".git" },
+      })
 
       vim.lsp.config("pyright", {
-        capabilities = capabilities,
         settings = {
-          python = {
-            analysis = {
-              typeCheckingMode = "off",
-            },
+          python = { analysis = { typeCheckingMode = "off" } },
+        },
+      })
+
+      vim.lsp.config("lua_ls", {
+        settings = {
+          Lua = {
+            runtime = { version = "LuaJIT" },
+            workspace = { checkThirdParty = false, library = { vim.env.VIMRUNTIME } },
           },
         },
       })
 
-      ------------------------------------------------------------------
-      -- ROSLYN (C#) — via vim.lsp.config
-      ------------------------------------------------------------------
-
-      -- Optional: hard-wire Mason Roslyn binary to avoid PATH issues
-      local mason_roslyn = vim.fn.expand("~/.local/share/nvim/mason/bin/Microsoft.CodeAnalysis.LanguageServer")
-      local roslyn_cmd = nil
-      if vim.fn.executable(mason_roslyn) == 1 then
-        roslyn_cmd = {
-          mason_roslyn,
-          "--logLevel=Information",
-          "--extensionLogDirectory=" .. vim.fn.stdpath("state"),
-          "--stdio",
-        }
-      end
-
-      vim.lsp.config("roslyn", {
-        capabilities = capabilities,
-        cmd = roslyn_cmd, -- if nil, will fall back to PATH
-        on_attach = function(_, bufnr)
-          if vim.lsp.inlay_hint then
-            vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
-          end
-          if vim.lsp.codelens then
-            vim.api.nvim_create_autocmd({ "BufEnter", "CursorHold", "InsertLeave" }, {
-              buffer = bufnr,
-              callback = function()
-                pcall(vim.lsp.codelens.refresh)
-              end,
-            })
-          end
+      -- TS/TSX: prettierd (none-ls) does the formatting, so ts_ls doesn't fight it
+      vim.lsp.config("ts_ls", {
+        on_init = function(client)
+          client.server_capabilities.documentFormattingProvider = false
+          client.server_capabilities.documentRangeFormattingProvider = false
         end,
-        settings = {
-          ["csharp|inlay_hints"] = {
-            csharp_enable_inlay_hints_for_implicit_object_creation = true,
-            csharp_enable_inlay_hints_for_implicit_variable_types = true,
-            csharp_enable_inlay_hints_for_lambda_parameter_types = true,
-            csharp_enable_inlay_hints_for_types = true,
-            dotnet_enable_inlay_hints_for_parameters = true,
-            dotnet_suppress_inlay_hints_for_parameters_that_match_argument_name = true,
-            dotnet_suppress_inlay_hints_for_parameters_that_match_method_intent = true,
-            dotnet_suppress_inlay_hints_for_parameters_that_differ_only_by_suffix = true,
-          },
-          ["csharp|code_lens"] = {
-            dotnet_enable_references_code_lens = true,
-            dotnet_enable_tests_code_lens = true,
-          },
-          ["csharp|formatting"] = {
-            dotnet_organize_imports_on_format = true,
-          },
-          ["csharp|background_analysis"] = {
-            background_analysis = {
-              dotnet_analyzer_diagnostics_scope = "openFiles", -- or "fullSolution"
-              dotnet_compiler_diagnostics_scope = "openFiles", -- or "fullSolution"
-            },
-          },
-        },
       })
 
-      -- Enable everything (Neovim 0.11+)
+      -- ESLint: only attaches in projects that have an eslint config
+      vim.lsp.config("eslint", {
+        on_init = function(client)
+          client.server_capabilities.documentFormattingProvider = false
+        end,
+      })
+
+      require("lsp-roslyn")
+
       vim.lsp.enable({
         "lua_ls",
         "rust_analyzer",
         "ts_ls",
+        "eslint",
         "clangd",
         "gdscript",
         "pyright",
         "html",
         "tailwindcss",
         "ast_grep",
-        "roslyn",
+        -- roslyn is enabled by roslyn.nvim itself
       })
     end,
   },

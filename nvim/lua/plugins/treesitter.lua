@@ -6,7 +6,7 @@ return {
     config = function()
       require("nvim-treesitter.configs").setup({
         ensure_installed = {
-          "lua","c","cpp","rust","vim","vimdoc","html","css","javascript","typescript",
+          "lua","c","cpp","rust","vim","vimdoc","html","css","javascript","typescript","tsx","json",
         },
         auto_install = true,
         highlight = {
