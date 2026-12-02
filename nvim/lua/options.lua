@@ -12,6 +12,15 @@ opt.shiftwidth = 0 -- follow tabstop
 -- Pick up edits made outside nvim (e.g. by an AI CLI) while the file is open
 opt.autoread = true
 
+opt.undofile = true -- undo history survives closing the file
+opt.ignorecase = true -- search ignores case...
+opt.smartcase = true -- ...unless the pattern has a capital letter
+opt.scrolloff = 8 -- keep 8 lines visible above/below the cursor
+opt.signcolumn = "yes" -- always show the sign column (no text shift when signs appear)
+opt.cursorline = true
+opt.inccommand = "split" -- live preview of :s substitutions in a split
+opt.confirm = true -- ask to save instead of failing on :q with unsaved changes
+
 vim.diagnostic.config({
   virtual_text = true,
   signs = true,

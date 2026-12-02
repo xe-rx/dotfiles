@@ -40,6 +40,14 @@ vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "CursorHo
   end,
 })
 
+-- Briefly highlight yanked text
+vim.api.nvim_create_autocmd("TextYankPost", {
+  group = group,
+  callback = function()
+    vim.hl.on_yank()
+  end,
+})
+
 -- Command aliases for accidental caps
 for alias, cmd in pairs({ W = "w", Wa = "wa", WA = "wa", Wq = "wq", WQ = "wq", Q = "q", Qa = "qa", QA = "qa" }) do
   vim.api.nvim_create_user_command(alias, cmd, { bang = true })

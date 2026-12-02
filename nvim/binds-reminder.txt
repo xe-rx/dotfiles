@@ -20,6 +20,30 @@ gc or  gcc        -> comments selection (built into nvim)
 cib               -> change in brackets
 vib               -> select in brackets
 
+which-key:
+<space> (and wait) -> popup of every <leader> bind
+<space>?           -> list ALL keybinds
+(also pops up after g, z, ", ', [, ] etc.)
+
+flash:
+s + 2 letters     -> labels appear, press label to jump
+y/d/c + r         -> act on text elsewhere without moving: yr<label>iw yanks a word there
+S                 -> select a whole syntax node (function, block...)
+f / t             -> now highlight matches; press f again to go to the next
+
+git (gitsigns):
+]h / [h           -> next / previous changed hunk
+<space>hp         -> preview hunk diff
+<space>hs / hr    -> stage / reset hunk (works on a visual selection too)
+<space>hb         -> blame line,  <space>hB -> toggle inline blame
+<space>hd         -> diff file against last commit
+vih               -> select the hunk
+
+misc:
+<esc>             -> clear search highlight
+visual J / K      -> move selected lines down / up
+u / <C-r>         -> undo history now survives closing and reopening a file
+
 copilot (insert mode):
 <tab>             -> accept suggestion (or tab out of brackets)
 <alt-]> / <alt-[> -> next / previous suggestion

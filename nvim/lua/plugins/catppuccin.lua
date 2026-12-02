@@ -22,6 +22,9 @@ return {
       integrations = {
         alpha = true,
         cmp = true,
+        flash = true,
+        gitsigns = true,
+        which_key = true,
         mason = true,
         neotree = true,
         telescope = true,
